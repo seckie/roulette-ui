@@ -8,9 +8,12 @@
 
 - [ ] 2.1 Add a controlled `<textarea>` for items with a short helper ("one item per line") and a Start button next to it
 - [ ] 2.2 Implement `parseItems(raw: string): string[]` that splits on newlines, trims, drops empty lines, preserves order
-- [ ] 2.3 Apply defaults: if parsed list is empty (including whitespace-only input), substitute `["A","B","C","D"]`
-- [ ] 2.4 Block spin and show an inline error when exactly one non-empty item is present ("enter at least 2 items")
-- [ ] 2.5 Disable the textarea while a spin is in progress or the highlight is playing
+- [ ] 2.3 Implement `sanitizeItem(raw: string): string`: trim, strip C0/C1 control chars (except `\t`/`\n`) and zero-width chars (U+200B/200C/200D/FEFF), collapse internal whitespace, truncate to 64 code points with `…` on truncation
+- [ ] 2.4 Pipe every parsed line through `sanitizeItem`, drop results that reduce to empty, and deduplicate by sanitized value preserving order
+- [ ] 2.5 Apply defaults: if the sanitized list is empty (including whitespace-only input), substitute `["A","B","C","D"]`
+- [ ] 2.6 Block spin and show an inline error when exactly one non-empty item is present ("enter at least 2 items")
+- [ ] 2.7 Render item labels only as React text children (no `dangerouslySetInnerHTML`, no user input in `href`/`src`/`style`/event attributes)
+- [ ] 2.8 Disable the textarea while a spin is in progress or the highlight is playing
 
 ## 3. Wheel rendering
 
@@ -52,3 +55,6 @@
 - [ ] 7.6 Manual test: repeated spins (≥ 20) across a 4-item wheel produce each item at least once (rough uniformity check)
 - [ ] 7.7 Manual test: clicking Start mid-spin has no effect; form is disabled during spin + highlight
 - [ ] 7.8 Manual test: with `prefers-reduced-motion` enabled (devtools), spin is short and no pulse plays, but the result still renders
+- [ ] 7.9 Manual test: entering `<script>alert(1)</script>` and `<img src=x onerror=alert(1)>` as items renders them as inert text on the wheel and in the result area, with no alert firing and no broken layout
+- [ ] 7.10 Manual test: an item containing zero-width or control characters is rendered as its visible characters only; an item consisting solely of such characters is dropped
+- [ ] 7.11 Manual test: an item longer than 64 code points is truncated with a trailing `…`; duplicates that sanitize to the same value appear only once on the wheel

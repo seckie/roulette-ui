@@ -26,6 +26,25 @@ The system SHALL populate the wheel with the four default items `A`, `B`, `C`, a
 - **WHEN** the user's form input contains only whitespace characters (spaces, tabs, newlines)
 - **THEN** the system SHALL treat the input as empty and apply the default four items `A`, `B`, `C`, `D`
 
+### Requirement: Sanitize user-supplied item input
+The system SHALL sanitize every item parsed from the textarea before rendering it on the wheel, in the result area, or anywhere else in the DOM. Sanitization SHALL prevent HTML/script injection, normalize unsafe whitespace, and bound label length so that no user input can break the layout or execute code.
+
+#### Scenario: HTML and script content is rendered as inert text
+- **WHEN** the user enters an item containing HTML tags or script syntax (e.g., `<img src=x onerror=alert(1)>` or `<script>alert(1)</script>`)
+- **THEN** the item SHALL be rendered as literal text on the wheel and in the result area, with no tag interpreted as markup and no script executed
+
+#### Scenario: Control characters and zero-width characters are stripped
+- **WHEN** an item contains control characters (U+0000–U+001F except newline/tab, U+007F) or zero-width characters (U+200B, U+200C, U+200D, U+FEFF)
+- **THEN** those characters SHALL be removed from the item before it is added to the wheel's segment list
+
+#### Scenario: Internal whitespace is collapsed and label length is bounded
+- **WHEN** an item contains runs of whitespace or exceeds 64 Unicode code points after trimming
+- **THEN** consecutive whitespace SHALL be collapsed to a single space and the label SHALL be truncated to 64 code points with an ellipsis (`…`) appended if truncation occurred
+
+#### Scenario: Sanitized duplicates are deduplicated by value
+- **WHEN** two or more entered lines reduce to the same sanitized label
+- **THEN** only the first occurrence SHALL be kept as a wheel segment, preserving input order
+
 ### Requirement: Start button spins the wheel with ~5s auto-stop
 The system SHALL provide a Start button that, when clicked, begins rotating the wheel and automatically eases it to a stop after approximately 5 seconds (target 5.0 s, acceptable range 4.5–5.5 s). The final resting segment SHALL be selected uniformly at random from the current segments and the wheel's visual orientation SHALL align with that selection at stop.
 

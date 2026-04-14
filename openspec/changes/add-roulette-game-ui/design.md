@@ -55,6 +55,21 @@ Alternatives considered:
 - **Comma-separated single input**: less visually scannable for long lists and makes labels that contain commas awkward.
 - **Dynamic list of `<input>` rows with +/- buttons**: richer UX but significant extra code for minimal gain at this stage.
 
+### Input sanitization — text-only rendering via React + explicit normalization
+All item labels flow through a single `sanitizeItem(raw: string): string` function before any state stores them. Sanitization steps, in order:
+1. Trim leading/trailing whitespace.
+2. Strip C0/C1 control characters (U+0000–U+001F except `\t`/`\n`, and U+007F) and zero-width characters (U+200B, U+200C, U+200D, U+FEFF).
+3. Collapse internal whitespace runs to a single ASCII space.
+4. Truncate to 64 Unicode code points (using `Array.from(str)` for correct handling of surrogate pairs), appending `…` if truncation occurred.
+
+After sanitization we deduplicate by sanitized value while preserving input order.
+
+For rendering, we rely on React's default text-node escaping: labels are placed inside `<text>` children and result `<span>` children, never into `dangerouslySetInnerHTML`, `innerHTML`, or any `href`/`src`/`style`/event-handler attribute. This reduces HTML-injection to the browser's text-node safety, which covers the `<script>` / `<img onerror>` style payloads called out in the spec.
+
+Alternatives considered:
+- **DOMPurify**: unnecessary dependency — we are never interpreting user input as HTML; text-node rendering plus the normalization above is sufficient and avoids shipping a sanitizer for markup we never emit.
+- **Client-side allowlist of characters**: would reject legitimate Unicode labels (emoji, CJK, etc.); per-class stripping is more permissive without opening an injection vector.
+
 ### Highlight animation — CSS keyframe pulse on the winning sector + result text reveal
 When the rotation transition ends, add a `highlight` class to the winning `<g>` that runs an 800–1200 ms keyframe animation (scale 1 → 1.06 → 1 combined with fill brightness / outer glow via `filter: drop-shadow`) and fade the result label into the result area. After the keyframes finish, re-enable the Start button and the items form.
 
@@ -68,3 +83,4 @@ Model the UI as a small state machine with phases `idle → spinning → highlig
 - [Picking the winner before animating means the result is technically known for ~5 s in the DOM] → Acceptable: we only set the `transform` target, not any visible "winner" marker, before the wheel stops. A curious user opening devtools could peek, but this is a casual decision helper, not a gambling system.
 - [Default fallback could mask genuine user intent to spin with one item] → Only empty/whitespace input triggers the defaults; a single non-empty item is treated as an error, not as "add three defaults to fill out the wheel".
 - [Accessibility of a spinning visual] → Provide a `prefers-reduced-motion` path that shortens the rotation to ~500 ms and replaces the highlight pulse with a static outline plus result text, so the outcome remains accessible without motion.
+- [Sanitization rules may silently drop what a user intended to type (e.g., an item that is only zero-width characters collapses to empty)] → After sanitization we re-apply the "≥ 2 items" check and the empty-list default; items that reduce to empty strings are dropped silently but the final list is validated, so the user never spins on an invisible segment.
