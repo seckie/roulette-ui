@@ -1,6 +1,6 @@
 # roulette-ui
 
-A browser-based roulette wheel whose segments are driven by user-entered items. Type any items into the textarea, click **Start**, and after a ~5-second spin the selected item is highlighted. If the form is left empty, the wheel falls back to four default items: `A`, `B`, `C`, `D`.
+A browser-based roulette wheel whose segments are driven by user-entered items. Type any items into the textarea, click **Start**, and after a ~5-second spin the selected item is highlighted. 
 
 ## How to run
 
