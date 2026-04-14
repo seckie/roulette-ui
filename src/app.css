@@ -1,0 +1,143 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: #f4f4f7;
+  color: #1a1a1a;
+}
+
+.app {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 24px 16px 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.app h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  text-align: center;
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.items-label {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.items-input {
+  width: 100%;
+  padding: 8px 10px;
+  font: inherit;
+  border: 1px solid #cfcfd6;
+  border-radius: 6px;
+  resize: vertical;
+  background: #ffffff;
+}
+
+.items-input:disabled {
+  background: #ececf1;
+  color: #6b6b74;
+}
+
+.error {
+  margin: 0;
+  color: #b00020;
+  font-size: 0.9rem;
+}
+
+.start-button {
+  align-self: flex-start;
+  padding: 10px 22px;
+  font: inherit;
+  font-weight: 600;
+  color: #ffffff;
+  background: #1f6feb;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.start-button:disabled {
+  background: #8aa9d6;
+  cursor: not-allowed;
+}
+
+.wheel-area {
+  display: flex;
+  justify-content: center;
+}
+
+.wheel-svg {
+  width: min(100%, 400px);
+  height: auto;
+}
+
+.sector {
+  transform-origin: 200px 200px;
+  transform-box: view-box;
+}
+
+.sector-highlight {
+  animation: sector-pulse 1000ms ease-out 1;
+  filter: drop-shadow(0 0 12px rgba(255, 215, 64, 0.9));
+}
+
+.sector-highlight-static {
+  filter: drop-shadow(0 0 8px rgba(255, 215, 64, 0.9));
+  animation: sector-pulse-static 800ms linear 1;
+}
+
+@keyframes sector-pulse {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes sector-pulse-static {
+  0%,
+  100% {
+    opacity: 1;
+  }
+}
+
+.result {
+  min-height: 2.25rem;
+  text-align: center;
+}
+
+.result-label {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  animation: fade-in 400ms ease-out 1;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
